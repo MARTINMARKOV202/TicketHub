@@ -1,0 +1,8 @@
+@model int
+<li class="nav-item">
+    <a class="nav-link position-relative" asp-area="" asp-controller="Notifications" asp-action="Index" title="Известия" aria-label="Известия">
+        <span aria-hidden="true">🔔</span>
+        <span class="d-lg-none ms-1">Известия</span>
+        <span id="notification-count" class="badge rounded-pill bg-danger notification-badge @(Model == 0 ? "d-none" : "")">@Model</span>
+    </a>
+</li>

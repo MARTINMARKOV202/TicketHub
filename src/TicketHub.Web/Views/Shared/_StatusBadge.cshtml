@@ -1,0 +1,13 @@
+@model TicketStatus
+@{
+    var css = Model switch
+    {
+        TicketStatus.New => "status-new",
+        TicketStatus.Open => "status-open",
+        TicketStatus.InProgress => "status-progress",
+        TicketStatus.WaitingOnRequester => "status-waiting",
+        TicketStatus.Resolved => "status-resolved",
+        _ => "status-closed"
+    };
+}
+<span class="badge status-badge @css">@DisplayNames.Status(Model)</span>

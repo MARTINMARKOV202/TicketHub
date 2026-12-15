@@ -1,0 +1,12 @@
+@model SlaState
+@{
+    var css = Model switch
+    {
+        SlaState.OnTrack => "sla-ok",
+        SlaState.AtRisk => "sla-risk",
+        SlaState.Breached => "sla-breached",
+        SlaState.Met => "sla-met",
+        _ => "sla-paused"
+    };
+}
+<span class="badge sla-badge @css">@DisplayNames.SlaState(Model)</span>

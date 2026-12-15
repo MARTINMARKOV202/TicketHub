@@ -1,0 +1,54 @@
+@model (IReadOnlyList<TicketListItem> Items, bool IsStaff, DateTime NowUtc)
+@if (Model.Items.Count == 0)
+{
+    <div class="empty-state">Няма заявки за показване.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle ticket-table mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">№</th>
+                    <th scope="col">Заглавие</th>
+                    <th scope="col">Статус</th>
+                    <th scope="col">Приоритет</th>
+                    @if (Model.IsStaff)
+                    {
+                        <th scope="col" class="d-none d-md-table-cell">Заявител</th>
+                        <th scope="col" class="d-none d-md-table-cell">Служител</th>
+                    }
+                    <th scope="col">SLA (решаване)</th>
+                    <th scope="col" class="d-none d-lg-table-cell">Създадена</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model.Items)
+                {
+                    <tr>
+                        <td class="text-muted">#@t.Id</td>
+                        <td>
+                            <a asp-controller="Tickets" asp-action="Details" asp-route-id="@t.Id" class="fw-semibold ticket-link">@t.Title</a>
+                            <div class="small text-muted">@t.CategoryName</div>
+                        </td>
+                        <td><partial name="_StatusBadge" model="t.Status" /></td>
+                        <td><partial name="_PriorityBadge" model="(t.PriorityName, t.PriorityColor)" /></td>
+                        @if (Model.IsStaff)
+                        {
+                            <td class="d-none d-md-table-cell">@t.RequesterName</td>
+                            <td class="d-none d-md-table-cell">@(t.AssigneeName ?? "—")</td>
+                        }
+                        <td>
+                            <partial name="_SlaBadge" model="t.ResolutionState" />
+                            @if (t.ResolutionState is SlaState.OnTrack or SlaState.AtRisk or SlaState.Breached)
+                            {
+                                <div class="small text-muted" title="@DateDisplay.Format(t.ResolutionDueAt)">@DateDisplay.Relative(t.ResolutionDueAt, Model.NowUtc)</div>
+                            }
+                        </td>
+                        <td class="d-none d-lg-table-cell small">@DateDisplay.Format(t.CreatedAt)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
