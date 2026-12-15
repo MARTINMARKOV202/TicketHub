@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TicketHub.Data", "src\Ticke
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TicketHub.Services", "src\TicketHub.Services\TicketHub.Services.csproj", "{44950FE4-5017-4807-AFB2-EA58D7E1ECBE}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TicketHub.Web", "src\TicketHub.Web\TicketHub.Web.csproj", "{72FE7BA1-0304-41A1-89DA-4626E74CAD82}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -43,6 +45,18 @@ Global
 		{44950FE4-5017-4807-AFB2-EA58D7E1ECBE}.Release|x64.Build.0 = Release|Any CPU
 		{44950FE4-5017-4807-AFB2-EA58D7E1ECBE}.Release|x86.ActiveCfg = Release|Any CPU
 		{44950FE4-5017-4807-AFB2-EA58D7E1ECBE}.Release|x86.Build.0 = Release|Any CPU
+		{72FE7BA1-0304-41A1-89DA-4626E74CAD82}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{72FE7BA1-0304-41A1-89DA-4626E74CAD82}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{72FE7BA1-0304-41A1-89DA-4626E74CAD82}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{72FE7BA1-0304-41A1-89DA-4626E74CAD82}.Debug|x64.Build.0 = Debug|Any CPU
+		{72FE7BA1-0304-41A1-89DA-4626E74CAD82}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{72FE7BA1-0304-41A1-89DA-4626E74CAD82}.Debug|x86.Build.0 = Debug|Any CPU
+		{72FE7BA1-0304-41A1-89DA-4626E74CAD82}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{72FE7BA1-0304-41A1-89DA-4626E74CAD82}.Release|Any CPU.Build.0 = Release|Any CPU
+		{72FE7BA1-0304-41A1-89DA-4626E74CAD82}.Release|x64.ActiveCfg = Release|Any CPU
+		{72FE7BA1-0304-41A1-89DA-4626E74CAD82}.Release|x64.Build.0 = Release|Any CPU
+		{72FE7BA1-0304-41A1-89DA-4626E74CAD82}.Release|x86.ActiveCfg = Release|Any CPU
+		{72FE7BA1-0304-41A1-89DA-4626E74CAD82}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -50,5 +64,6 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{A3560E35-A41D-4004-B63E-D7105B4423D8} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{44950FE4-5017-4807-AFB2-EA58D7E1ECBE} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{72FE7BA1-0304-41A1-89DA-4626E74CAD82} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal
