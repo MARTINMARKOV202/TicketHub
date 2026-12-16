@@ -1,0 +1,124 @@
+@model TicketIndexViewModel
+@{
+    ViewData["Title"] = Model.IsStaff ? "Заявки" : "Моите заявки";
+    var q = Model.Query;
+    var r = Model.Result;
+}
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <h1 class="h3 mb-0">@ViewData["Title"] <span class="text-muted fs-6">(@r.TotalCount)</span></h1>
+    <a asp-action="Create" class="btn btn-primary">+ Нова заявка</a>
+</div>
+
+<form method="get" asp-action="Index" class="card card-body filter-bar mb-3" role="search">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-4 col-xl-3">
+            <label for="Search" class="form-label small">Търсене</label>
+            <input id="Search" name="Search" value="@q.Search" class="form-control" placeholder="№ или текст" maxlength="100" />
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <label for="Status" class="form-label small">Статус</label>
+            <select id="Status" name="Status" class="form-select">
+                <option value="">Всички</option>
+                @foreach (var s in Enum.GetValues<TicketStatus>())
+                {
+                    <option value="@s" selected="@(q.Status == s)">@DisplayNames.Status(s)</option>
+                }
+            </select>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <label for="CategoryId" class="form-label small">Категория</label>
+            <select id="CategoryId" name="CategoryId" class="form-select">
+                <option value="">Всички</option>
+                @foreach (var c in Model.Categories)
+                {
+                    <option value="@c.Value" selected="@(q.CategoryId?.ToString() == c.Value)">@c.Text</option>
+                }
+            </select>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <label for="PriorityId" class="form-label small">Приоритет</label>
+            <select id="PriorityId" name="PriorityId" class="form-select">
+                <option value="">Всички</option>
+                @foreach (var p in Model.Priorities)
+                {
+                    <option value="@p.Value" selected="@(q.PriorityId?.ToString() == p.Value)">@p.Text</option>
+                }
+            </select>
+        </div>
+        @if (Model.IsStaff)
+        {
+            <div class="col-6 col-md-4 col-xl-1">
+                <label for="Scope" class="form-label small">Обхват</label>
+                <select id="Scope" name="Scope" class="form-select">
+                    <option value="">Всички</option>
+                    <option value="mine" selected="@(q.Scope == "mine")">Мои</option>
+                    <option value="unassigned" selected="@(q.Scope == "unassigned")">Неразпределени</option>
+                </select>
+            </div>
+        }
+        <div class="col-6 col-md-4 col-xl-2">
+            <label for="Sort" class="form-label small">Подредба</label>
+            <select id="Sort" name="Sort" class="form-select">
+                <option value="due" selected="@(q.Sort == "due")">По срок</option>
+                <option value="priority" selected="@(q.Sort == "priority")">По приоритет</option>
+                <option value="newest" selected="@(q.Sort == "newest")">Най-нови</option>
+                <option value="oldest" selected="@(q.Sort == "oldest")">Най-стари</option>
+                <option value="updated" selected="@(q.Sort == "updated")">Последно променени</option>
+            </select>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-3 align-items-center mt-3">
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="ActiveOnly" name="ActiveOnly" value="true" checked="@q.ActiveOnly" />
+            <label class="form-check-label" for="ActiveOnly">Само активни</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="SlaRiskOnly" name="SlaRiskOnly" value="true" checked="@q.SlaRiskOnly" />
+            <label class="form-check-label" for="SlaRiskOnly">Само с риск за SLA</label>
+        </div>
+        <div class="ms-auto d-flex gap-2">
+            <a asp-action="Index" asp-route-reset="true" class="btn btn-outline-secondary">Изчисти</a>
+            <button type="submit" class="btn btn-primary">Филтрирай</button>
+        </div>
+    </div>
+</form>
+
+<div class="card">
+    <partial name="_TicketTable" model="(r.Items, Model.IsStaff, Model.NowUtc)" />
+</div>
+
+@if (r.TotalPages > 1)
+{
+    <nav aria-label="Страници" class="mt-3">
+        <ul class="pagination justify-content-center flex-wrap">
+            <li class="page-item @(r.HasPrevious ? "" : "disabled")">
+                <a class="page-link" asp-action="Index" asp-all-route-data="@RouteFor(r.Page - 1)">Предишна</a>
+            </li>
+            @for (var i = 1; i <= r.TotalPages; i++)
+            {
+                <li class="page-item @(i == r.Page ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-all-route-data="@RouteFor(i)">@i</a>
+                </li>
+            }
+            <li class="page-item @(r.HasNext ? "" : "disabled")">
+                <a class="page-link" asp-action="Index" asp-all-route-data="@RouteFor(r.Page + 1)">Следваща</a>
+            </li>
+        </ul>
+    </nav>
+}
+
+@functions {
+    private Dictionary<string, string> RouteFor(int page)
+    {
+        var q = Model.Query;
+        var d = new Dictionary<string, string> { ["Page"] = page.ToString(), ["Sort"] = q.Sort };
+        if (!string.IsNullOrEmpty(q.Search)) d["Search"] = q.Search;
+        if (q.Status is { } s) d["Status"] = s.ToString();
+        if (q.CategoryId is { } c) d["CategoryId"] = c.ToString();
+        if (q.PriorityId is { } p) d["PriorityId"] = p.ToString();
+        if (!string.IsNullOrEmpty(q.Scope)) d["Scope"] = q.Scope;
+        if (q.ActiveOnly) d["ActiveOnly"] = "true";
+        if (q.SlaRiskOnly) d["SlaRiskOnly"] = "true";
+        return d;
+    }
+}

@@ -1,0 +1,274 @@
+@model TicketDetailsViewModel
+@{
+    var t = Model.Ticket;
+    ViewData["Title"] = $"#{t.Id} {t.Title}";
+
+    string ActionLabel(TicketStatus target) => (t.Status, target) switch
+    {
+        (TicketStatus.Resolved or TicketStatus.Closed, TicketStatus.Open) => "Отвори повторно",
+        (TicketStatus.Resolved, TicketStatus.Closed) => Model.IsStaff ? "Затвори" : "Потвърди решението",
+        (_, TicketStatus.InProgress) => "Започни работа",
+        (_, TicketStatus.WaitingOnRequester) => "Чака заявителя",
+        (_, TicketStatus.Resolved) => "Маркирай като решена",
+        (_, TicketStatus.Open) => "Върни в „Отворена“",
+        _ => DisplayNames.Status(target)
+    };
+
+    string ActionCss(TicketStatus target) => target switch
+    {
+        TicketStatus.Resolved => "btn-success",
+        TicketStatus.Closed => "btn-outline-success",
+        TicketStatus.Open when t.Status is TicketStatus.Resolved or TicketStatus.Closed => "btn-outline-danger",
+        _ => "btn-outline-primary"
+    };
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a asp-action="Index">Заявки</a></li>
+        <li class="breadcrumb-item active" aria-current="page">#@t.Id</li>
+    </ol>
+</nav>
+
+<div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-2">
+    <div>
+        <h1 class="h3 mb-1">@t.Title</h1>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <partial name="_StatusBadge" model="t.Status" />
+            <partial name="_PriorityBadge" model="(t.PriorityName, t.PriorityColor)" />
+            <span class="text-muted small">#@t.Id · @t.CategoryName · подадена @DateDisplay.Format(t.CreatedAt)</span>
+            @if (t.ReopenCount > 0)
+            {
+                <span class="badge text-bg-warning">Отваряна повторно: @t.ReopenCount</span>
+            }
+        </div>
+    </div>
+    @if (t.AllowedStatuses.Count > 0)
+    {
+        <div class="d-flex flex-wrap gap-2">
+            @foreach (var target in t.AllowedStatuses)
+            {
+                <form asp-action="ChangeStatus" asp-route-id="@t.Id" method="post">
+                    <input type="hidden" name="Status" value="@target" />
+                    <button type="submit" class="btn btn-sm @ActionCss(target)">@ActionLabel(target)</button>
+                </form>
+            }
+        </div>
+    }
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <article class="card mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between small text-muted mb-2">
+                    <span><strong>@t.RequesterName</strong> написа:</span>
+                    <span>@DateDisplay.Format(t.CreatedAt)</span>
+                </div>
+                <div class="ticket-description">@t.Description</div>
+
+                @if (t.Attachments.Count > 0)
+                {
+                    <hr />
+                    <h2 class="h6">Прикачени файлове</h2>
+                    <ul class="list-unstyled small mb-0">
+                        @foreach (var a in t.Attachments)
+                        {
+                            <li class="mb-1">
+                                📎 <a asp-action="Download" asp-route-attachmentId="@a.Id">@a.FileName</a>
+                                <span class="text-muted">(@(Math.Max(1, a.SizeBytes / 1024)) KB, @a.UploadedByName, @DateDisplay.Format(a.UploadedAt))</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </article>
+
+        <section aria-labelledby="comments-heading">
+            <h2 id="comments-heading" class="h5 mb-3">Бележки и отговори</h2>
+            @if (t.Comments.Count == 0)
+            {
+                <div class="empty-state mb-3">Все още няма бележки.</div>
+            }
+            @foreach (var c in t.Comments)
+            {
+                <div class="comment @(c.IsInternal ? "comment-internal" : c.AuthorIsStaff ? "comment-staff" : "comment-requester")">
+                    <div class="d-flex justify-content-between flex-wrap small mb-1">
+                        <span>
+                            <strong>@c.AuthorName</strong>
+                            @if (c.AuthorIsStaff) { <span class="badge text-bg-primary ms-1">Поддръжка</span> }
+                            @if (c.IsInternal) { <span class="badge text-bg-warning ms-1">Вътрешна бележка</span> }
+                        </span>
+                        <span class="text-muted">@DateDisplay.Format(c.CreatedAt)</span>
+                    </div>
+                    <div class="comment-body">@c.Body</div>
+                </div>
+            }
+
+            @if (t.CanComment)
+            {
+                <div class="card mt-3">
+                    <div class="card-body">
+                        <form asp-action="AddComment" asp-route-id="@t.Id" method="post" novalidate>
+                            <div class="mb-2">
+                                <label asp-for="NewComment.Body" class="form-label">Нова бележка</label>
+                                <textarea asp-for="NewComment.Body" class="form-control" rows="4"
+                                          placeholder="@(Model.IsStaff ? "Отговор към заявителя или вътрешна бележка" : "Допълнителна информация по заявката")"></textarea>
+                                <span asp-validation-for="NewComment.Body" class="text-danger small"></span>
+                            </div>
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                @if (t.CanAddInternalNote)
+                                {
+                                    <div class="form-check">
+                                        <input asp-for="NewComment.IsInternal" class="form-check-input" />
+                                        <label asp-for="NewComment.IsInternal" class="form-check-label"></label>
+                                    </div>
+                                }
+                                <button type="submit" class="btn btn-primary ms-auto">Добави</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card mt-3">
+                    <div class="card-body">
+                        <form asp-action="Upload" asp-route-id="@t.Id" method="post" enctype="multipart/form-data" class="d-flex flex-wrap gap-2 align-items-center">
+                            <label for="upload-files" class="form-label mb-0 small fw-semibold">Прикачи файл:</label>
+                            <input id="upload-files" type="file" name="files" multiple class="form-control form-control-sm flex-grow-1 w-auto" />
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Качи</button>
+                            <div class="form-text w-100 mt-0">Позволени: @Model.AllowedExtensions</div>
+                        </form>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-secondary mt-3 mb-0">Заявката е затворена. За нови бележки я отворете повторно.</div>
+            }
+        </section>
+    </div>
+
+    <aside class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-header fw-semibold">SLA срокове</div>
+            <ul class="list-group list-group-flush sla-list">
+                <li class="list-group-item">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>Първа реакция</span>
+                        <partial name="_SlaBadge" model="t.FirstResponseState" />
+                    </div>
+                    <div class="small text-muted">Срок: @DateDisplay.Format(t.FirstResponseDueAt)</div>
+                    @if (t.FirstRespondedAt is { } fr)
+                    {
+                        <div class="small">Отговорено: @DateDisplay.Format(fr)</div>
+                    }
+                    else if (t.FirstResponseState is SlaState.OnTrack or SlaState.AtRisk)
+                    {
+                        <div class="small">@DateDisplay.Relative(t.FirstResponseDueAt, Model.NowUtc)</div>
+                    }
+                </li>
+                <li class="list-group-item">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>Решаване</span>
+                        <partial name="_SlaBadge" model="t.ResolutionState" />
+                    </div>
+                    <div class="small text-muted">Срок: @DateDisplay.Format(t.ResolutionDueAt)</div>
+                    @if (t.ResolvedAt is { } rs)
+                    {
+                        <div class="small">Решена: @DateDisplay.Format(rs)</div>
+                    }
+                    else if (t.ResolutionState is SlaState.OnTrack or SlaState.AtRisk)
+                    {
+                        <div class="small">@DateDisplay.Relative(t.ResolutionDueAt, Model.NowUtc)</div>
+                    }
+                    else if (t.ResolutionState == SlaState.Paused)
+                    {
+                        <div class="small">Часовникът е спрян, докато заявката чака отговор от заявителя.</div>
+                    }
+                </li>
+            </ul>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header fw-semibold">Детайли</div>
+            <div class="card-body small">
+                <dl class="row mb-0">
+                    <dt class="col-5">Заявител</dt>
+                    <dd class="col-7">@t.RequesterName@if (Model.IsStaff) { <br /><span class="text-muted">@t.RequesterEmail</span> }</dd>
+                    <dt class="col-5">Служител</dt>
+                    <dd class="col-7">@(t.AssigneeName ?? "неразпределена")</dd>
+                    <dt class="col-5">Категория</dt>
+                    <dd class="col-7">@t.CategoryName</dd>
+                    <dt class="col-5">Последна промяна</dt>
+                    <dd class="col-7">@DateDisplay.Format(t.UpdatedAt)</dd>
+                    @if (t.ClosedAt is { } closed)
+                    {
+                        <dt class="col-5">Затворена</dt>
+                        <dd class="col-7">@DateDisplay.Format(closed)</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+
+        @if (Model.IsStaff && t.CanAssign)
+        {
+            <div class="card mb-3">
+                <div class="card-header fw-semibold">Обработка</div>
+                <div class="card-body">
+                    @if (t.AssigneeId != Model.CurrentUserId)
+                    {
+                        <form asp-action="TakeOwnership" asp-route-id="@t.Id" method="post" class="mb-3">
+                            <button type="submit" class="btn btn-sm btn-primary w-100">Поеми заявката</button>
+                        </form>
+                    }
+                    <form asp-action="Assign" asp-route-id="@t.Id" method="post" class="mb-3">
+                        <label for="assigneeId" class="form-label small">Разпредели към</label>
+                        <div class="input-group input-group-sm">
+                            <select id="assigneeId" name="assigneeId" class="form-select" asp-items="Model.Assignees">
+                                <option value="">(никой)</option>
+                            </select>
+                            <button type="submit" class="btn btn-outline-primary">Запиши</button>
+                        </div>
+                    </form>
+                    @if (t.CanChangePriority)
+                    {
+                        <form asp-action="ChangePriority" asp-route-id="@t.Id" method="post" data-confirm="Промяната на приоритета ще преизчисли SLA сроковете. Продължаване?">
+                            <label for="priorityId" class="form-label small">Приоритет</label>
+                            <div class="input-group input-group-sm">
+                                <select id="priorityId" name="priorityId" class="form-select" asp-items="Model.Priorities"></select>
+                                <button type="submit" class="btn btn-outline-primary">Запиши</button>
+                            </div>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="card">
+            <div class="card-header fw-semibold">История</div>
+            <ul class="list-group list-group-flush history-list small">
+                @foreach (var h in t.History.Reverse())
+                {
+                    <li class="list-group-item">
+                        <div>
+                            @DisplayNames.HistoryAction(h.Action)
+                            @if (h.OldValue is not null && h.NewValue is not null)
+                            {
+                                <span>: @h.OldValue → <strong>@h.NewValue</strong></span>
+                            }
+                            else if (h.NewValue is not null)
+                            {
+                                <strong> @h.NewValue</strong>
+                            }
+                        </div>
+                        <div class="text-muted">@(h.UserName ?? "Системата") · @DateDisplay.Format(h.CreatedAt)</div>
+                    </li>
+                }
+            </ul>
+        </div>
+    </aside>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

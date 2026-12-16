@@ -1,0 +1,86 @@
+@model TicketCreateViewModel
+@{
+    ViewData["Title"] = "Нова заявка";
+}
+<div class="page-header">
+    <h1 class="h3 mb-0">Нова заявка</h1>
+    <p class="text-muted mb-0">Опишете проблема възможно най-точно – така ще бъде решен по-бързо.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="Create" method="post" enctype="multipart/form-data" novalidate id="ticket-form">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Title" class="form-label"></label>
+                        <input asp-for="Title" class="form-control" placeholder="напр. Не мога да вляза в имейла си" />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="CategoryId" class="form-label"></label>
+                            <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
+                                <option value="">-- изберете --</option>
+                            </select>
+                            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="PriorityId" class="form-label"></label>
+                            <select asp-for="PriorityId" class="form-select" aria-describedby="priority-help">
+                                <option value="">-- изберете --</option>
+                                @foreach (var p in Model.Priorities)
+                                {
+                                    <option value="@p.Id" selected="@(Model.PriorityId == p.Id)" data-sla="@p.Description">@p.Name</option>
+                                }
+                            </select>
+                            <div id="priority-help" class="form-text">Изберете приоритет, за да видите срока за реакция.</div>
+                            <span asp-validation-for="PriorityId" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="7" placeholder="Какво се случва? Кога започна? Какво опитахте?"></textarea>
+                        <div class="d-flex justify-content-between">
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                            <span class="form-text" data-counter-for="Description" data-max="4000"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Files" class="form-label"></label>
+                        <input asp-for="Files" type="file" class="form-control" multiple accept="@Model.AllowedExtensions.Replace(" ", "")" />
+                        <div class="form-text">До 5 файла, всеки до @Model.MaxFileSizeMb MB. Позволени: @Model.AllowedExtensions</div>
+                        <span asp-validation-for="Files" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Подай заявката</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Отказ</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <aside class="col-lg-4">
+        <div class="card">
+            <div class="card-body small">
+                <h2 class="h6">Как работят сроковете (SLA)?</h2>
+                <p>Всеки приоритет има два срока:</p>
+                <ul>
+                    <li><strong>Първа реакция</strong> – до кога служител ще ви отговори.</li>
+                    <li><strong>Решаване</strong> – до кога проблемът трябва да е решен.</li>
+                </ul>
+                <p class="mb-0">При „работно време“ се броят само часовете от понеделник до петък, 09:00–18:00. Докато заявката чака ваш отговор, часовникът е спрян.</p>
+            </div>
+        </div>
+    </aside>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
