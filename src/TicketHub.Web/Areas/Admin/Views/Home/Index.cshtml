@@ -1,0 +1,26 @@
+@{
+    ViewData["Title"] = "Администрация";
+}
+<div class="page-header">
+    <h1 class="h3 mb-1">Администрация</h1>
+    <p class="text-muted mb-0">Настройки на категориите, приоритетите и сроковете за реакция (SLA).</p>
+</div>
+<partial name="_AdminNav" />
+<div class="row g-3">
+    <div class="col-md-6">
+        <a class="card h-100 text-reset text-decoration-none" asp-area="Admin" asp-controller="Categories" asp-action="Index">
+            <div class="card-body">
+                <h2 class="h5">Категории</h2>
+                <p class="text-muted mb-0">Видовете проблеми, по които се подават заявки.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6">
+        <a class="card h-100 text-reset text-decoration-none" asp-area="Admin" asp-controller="Priorities" asp-action="Index">
+            <div class="card-body">
+                <h2 class="h5">Приоритети и SLA</h2>
+                <p class="text-muted mb-0">Срокове за първа реакция и решаване за всеки приоритет.</p>
+            </div>
+        </a>
+    </div>
+</div>

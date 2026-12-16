@@ -1,0 +1,9 @@
+@{
+    var current = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string name) => string.Equals(current, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
+<nav class="nav nav-pills admin-nav flex-wrap gap-1 mb-4" aria-label="Администрация">
+    <a class="nav-link @Active("Home")" asp-area="Admin" asp-controller="Home" asp-action="Index">Обобщение</a>
+    <a class="nav-link @Active("Categories")" asp-area="Admin" asp-controller="Categories" asp-action="Index">Категории</a>
+    <a class="nav-link @Active("Priorities")" asp-area="Admin" asp-controller="Priorities" asp-action="Index">Приоритети и SLA</a>
+</nav>
