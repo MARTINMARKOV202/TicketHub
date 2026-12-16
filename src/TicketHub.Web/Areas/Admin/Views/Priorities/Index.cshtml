@@ -1,0 +1,42 @@
+@model IReadOnlyList<PriorityWithSla>
+@{
+    ViewData["Title"] = "Приоритети и SLA";
+}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1 class="h3 mb-0">Приоритети и SLA правила</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Нов приоритет</a>
+</div>
+<partial name="_AdminNav" />
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Приоритет</th><th class="text-center">Ниво</th><th>Първа реакция</th><th>Решаване</th><th>Броене</th><th>Статус</th><th class="text-end">Заявки</th><th class="text-end">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td><span class="priority-pill"><span class="priority-dot" style="background-color:@p.ColorHex"></span>@p.Name</span></td>
+                        <td class="text-center">@p.Level</td>
+                        <td>@DateDisplay.Duration(p.FirstResponseMinutes)</td>
+                        <td>@DateDisplay.Duration(p.ResolutionMinutes)</td>
+                        <td>@(p.BusinessHoursOnly ? "Работно време" : "24/7")</td>
+                        <td>@if (p.IsActive) { <span class="badge text-bg-success">Активен</span> } else { <span class="badge text-bg-secondary">Неактивен</span> }</td>
+                        <td class="text-end">@p.TicketCount</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">Редакция</a>
+                            <form asp-action="Delete" asp-route-id="@p.Id" method="post" class="d-inline" data-confirm="Изтриване на приоритета „@p.Name“?">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" disabled="@(p.TicketCount > 0)">Изтрий</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<p class="small text-muted mt-3">Работно време: понеделник – петък, 09:00–18:00 (българско време). Промяната на SLA правило важи за новите заявки.</p>

@@ -1,0 +1,72 @@
+@model PriorityFormModel
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Нов приоритет" : "Редакция на приоритет";
+}
+<div class="page-header"><h1 class="h3 mb-0">@ViewData["Title"]</h1></div>
+<partial name="_AdminNav" />
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id)" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="Name" class="form-label"></label>
+                            <input asp-for="Name" class="form-control" />
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label asp-for="Level" class="form-label"></label>
+                            <input asp-for="Level" class="form-control" type="number" min="1" max="10" />
+                            <span asp-validation-for="Level" class="text-danger small"></span>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label asp-for="ColorHex" class="form-label"></label>
+                            <input asp-for="ColorHex" class="form-control form-control-color w-100" type="color" />
+                            <span asp-validation-for="ColorHex" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <h2 class="h6 mt-4">SLA правило</h2>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="FirstResponseMinutes" class="form-label"></label>
+                            <input asp-for="FirstResponseMinutes" class="form-control" type="number" min="1" />
+                            <span asp-validation-for="FirstResponseMinutes" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="ResolutionMinutes" class="form-label"></label>
+                            <input asp-for="ResolutionMinutes" class="form-control" type="number" min="1" />
+                            <span asp-validation-for="ResolutionMinutes" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input asp-for="BusinessHoursOnly" class="form-check-input" />
+                        <label asp-for="BusinessHoursOnly" class="form-check-label"></label>
+                    </div>
+                    <div class="form-check mb-4">
+                        <input asp-for="IsActive" class="form-check-input" />
+                        <label asp-for="IsActive" class="form-check-label"></label>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Запиши</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Отказ</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <aside class="col-lg-4 mt-4 mt-lg-0">
+        <div class="card"><div class="card-body small">
+            <p><strong>Пример:</strong> 60 минути първа реакция и 540 минути (= 1 работен ден) решаване.</p>
+            <p class="mb-0">При „работно време“ 540 минути са един работен ден (09:00–18:00).</p>
+        </div></div>
+    </aside>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
