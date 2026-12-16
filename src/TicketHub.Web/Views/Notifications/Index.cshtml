@@ -1,0 +1,34 @@
+@model IReadOnlyList<TicketHub.Services.Notifications.NotificationDto>
+@{
+    ViewData["Title"] = "Известия";
+}
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <h1 class="h3 mb-0">Известия</h1>
+    @if (Model.Any(n => !n.IsRead))
+    {
+        <form asp-action="MarkAllRead" method="post">
+            <button type="submit" class="btn btn-outline-secondary btn-sm">Маркирай всички като прочетени</button>
+        </form>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="empty-state">Нямате известия.</div>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var n in Model)
+        {
+            <form asp-action="Open" asp-route-id="@n.Id" asp-route-ticketId="@n.TicketId" method="post" class="list-group-item notification-item @(n.IsRead ? "" : "unread")">
+                <button type="submit" class="btn btn-link text-start text-reset text-decoration-none w-100 p-0">
+                    <div class="d-flex justify-content-between gap-2">
+                        <span>@if (!n.IsRead) { <span class="unread-dot" aria-label="непрочетено"></span> }@n.Message</span>
+                        <span class="small text-muted text-nowrap">@DateDisplay.Format(n.CreatedAt)</span>
+                    </div>
+                </button>
+            </form>
+        }
+    </div>
+}
