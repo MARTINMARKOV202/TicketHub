@@ -1,0 +1,34 @@
+@model IReadOnlyList<CategoryDto>
+@{
+    ViewData["Title"] = "Категории";
+}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1 class="h3 mb-0">Категории</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Нова категория</a>
+</div>
+<partial name="_AdminNav" />
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Име</th><th class="d-none d-md-table-cell">Описание</th><th>Статус</th><th class="text-end">Заявки</th><th class="text-end">Действия</th></tr></thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@c.Name</td>
+                        <td class="d-none d-md-table-cell text-muted small">@c.Description</td>
+                        <td>@if (c.IsActive) { <span class="badge text-bg-success">Активна</span> } else { <span class="badge text-bg-secondary">Неактивна</span> }</td>
+                        <td class="text-end">@c.TicketCount</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary">Редакция</a>
+                            <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline" data-confirm="Изтриване на категорията „@c.Name“?">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" disabled="@(c.TicketCount > 0)" title="@(c.TicketCount > 0 ? "Категорията се използва – деактивирайте я." : "Изтрий")">Изтрий</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
